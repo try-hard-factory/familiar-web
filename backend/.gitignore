@@ -1,0 +1,12 @@
+# One directory per configuration - see build.sh's header.
+build/
+build_*/
+# Symlink into whichever of those was configured last.
+compile_commands.json
+# Never commit a telemetry database: the rows are hashed install ids.
+*.db
+*.db-wal
+*.db-shm
+# clangd/ccls index, created wherever the editor is pointed.
+.cache/
+.ccls-cache/
