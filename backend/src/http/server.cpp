@@ -94,17 +94,26 @@ std::string Request::query_param(std::string_view name) const
 
 Response Response::json(int status, std::string body)
 {
-    return Response{status, std::string(kJsonContentType), std::move(body)};
+    return Response{status, std::string(kJsonContentType), std::move(body), {}};
 }
 
 Response Response::empty(int status)
 {
-    return Response{status, std::string{}, std::string{}};
+    return Response{status, std::string{}, std::string{}, {}};
 }
 
 Response Response::text(int status, std::string body)
 {
-    return Response{status, std::string(kTextContentType), std::move(body)};
+    return Response{status, std::string(kTextContentType), std::move(body), {}};
+}
+
+Response& Response::with(std::string name, std::string value)
+{
+    // insert_or_assign, not emplace: setting the same header twice is a
+    // caller deciding on a value, not a caller adding a second one, and
+    // emplace would silently keep the first.
+    headers.insert_or_assign(std::move(name), std::move(value));
+    return *this;
 }
 
 Response Response::error(int status, std::string_view message)

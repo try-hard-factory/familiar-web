@@ -131,8 +131,12 @@ crow::response to_crow_response(const Response& in)
     if (!in.contentType.empty()) {
         out.set_header("Content-Type", in.contentType);
     }
+    for (const auto& [name, value] : in.headers) {
+        out.set_header(name, value);
+    }
     // No Server header: the default advertises Crow and its version,
-    // which is free reconnaissance for anyone scanning.
+    // which is free reconnaissance for anyone scanning. Set after the
+    // loop above on purpose - this one is not a handler's to override.
     out.set_header("Server", "familiar-telemetry");
     return out;
 }

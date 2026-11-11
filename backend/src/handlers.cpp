@@ -1,5 +1,6 @@
 #include "handlers.h"
 
+#include "cache.h"
 #include "config.h"
 #include "db.h"
 #include "hashing.h"
@@ -9,9 +10,14 @@
 
 #include <algorithm>
 #include <cctype>
+#include <chrono>
 #include <cstdint>
 #include <cstdio>
 #include <exception>
+#include <functional>
+#include <optional>
+#include <string>
+#include <utility>
 
 #include <nlohmann/json.hpp>
 
@@ -20,6 +26,12 @@ namespace fam {
 namespace {
 
 constexpr int kAcceptedSchema = 1;
+// The shape of what /v1/public and /v1/stats ANSWER with, which is a
+// different thing from the schema of the report they accept above.
+// Bumped to 2 when the fields were renamed: a consumer that pins 1 is
+// better off refusing than reading "launches" out of a body that no
+// longer has it.
+constexpr int kResponseSchema = 2;
 // Every day on record. The series is one row per (day, version), so a
 // year is roughly a thousand rows - a dashboard wants the whole history
 // and truncating it would silently cut the chart short instead of
@@ -31,6 +43,53 @@ constexpr std::size_t kMaxVersionLength = 32;
 bool is_lower_hex(char c)
 {
     return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f');
+}
+
+// The aggregate both /v1/stats and /v1/public answer with. The
+// operational counter that only the operator cares about is added by
+// the token-protected handler, not here.
+nlohmann::json stats_payload(const Db::Stats& stats)
+{
+    nlohmann::json out;
+    // Versioned because this is something other people's code may read:
+    // a consumer can then tell a renamed field from one it simply did
+    // not know about.
+    out["schema"] = kResponseSchema;
+    out["generated"] = utc_today();
+    out["total_installs"] = stats.totalInstalls;
+    out["total_reports"] = stats.totalLaunches;
+    out["active_installs_30d"] = stats.activeInstalls30d;
+
+    // Named for what it is: a SNAPSHOT of where every install is right
+    // now, by the version it reported last. An install moves between
+    // entries when it updates, and a version nobody runs any more is
+    // absent rather than zero. The entries always sum to
+    // total_installs.
+    auto versions = nlohmann::json::array();
+    for (const auto& row : stats.byVersion) {
+        versions.push_back(
+            {{"version", row.version}, {"installs", row.installs}});
+    }
+    out["installs_by_current_version"] = std::move(versions);
+
+    // And this one is the LEDGER: one entry per (day, version), never
+    // rewritten once its day is over.
+    //
+    // "reporting_days" rather than the column's own name, "launches":
+    // the number counts days on which an install reported, not times
+    // the application was opened, because a client reports at most once
+    // a calendar day however often it is started. Calling it launches
+    // invited exactly the misreading it sounds like - the column keeps
+    // the old name, this is the vocabulary other people read.
+    auto days = nlohmann::json::array();
+    for (const auto& row : stats.recentDays) {
+        days.push_back({{"day", row.day},
+                        {"version", row.version},
+                        {"reporting_days", row.launches},
+                        {"new_installs", row.newInstalls}});
+    }
+    out["daily"] = std::move(days);
+    return out;
 }
 
 std::string_view trim(std::string_view value)
@@ -226,33 +285,70 @@ http::Response handle_stats(const http::Request& request, Deps deps)
         return http::Response::error(500, "could not read stats");
     }
 
-    nlohmann::json out;
-    out["total_installs"] = stats->totalInstalls;
-    out["total_launches"] = stats->totalLaunches;
-    out["active_installs_30d"] = stats->activeInstalls30d;
+    nlohmann::json out = stats_payload(*stats);
     // Operational, not analytical: how many networks the in-memory
     // budget is currently tracking, which is also a rough gauge of
     // whether anything odd is going on. Resets on restart, like the
-    // budget itself.
+    // budget itself. The public endpoint does not carry it - it says
+    // something about the server, not about the application.
     out["tracked_networks"] = deps.netBudget.tracked_networks();
 
-    auto versions = nlohmann::json::array();
-    for (const auto& row : stats->byVersion) {
-        versions.push_back(
-            {{"version", row.version}, {"installs", row.installs}});
-    }
-    out["by_version"] = std::move(versions);
-
-    auto days = nlohmann::json::array();
-    for (const auto& row : stats->recentDays) {
-        days.push_back({{"day", row.day},
-                        {"version", row.version},
-                        {"launches", row.launches},
-                        {"new_installs", row.newInstalls}});
-    }
-    out["recent"] = std::move(days);
-
+    // No cache headers and no CORS header here on purpose: this is the
+    // endpoint that answers what the public one deliberately does not,
+    // and a cached copy of it is a copy of privileged output.
     return http::Response::json(200, out.dump());
+}
+
+http::Response handle_public(const http::Request& request, PublicDeps deps)
+{
+    if (!deps.rateLimiter.allow(rate_limit_key(request, deps.config))) {
+        return http::Response::error(429, "too many requests");
+    }
+
+    const auto entry
+        = deps.cache.fetch(std::chrono::steady_clock::now(),
+                           [&deps]() -> std::optional<std::string> {
+                               std::string error;
+                               const auto stats
+                                   = deps.db.stats(kRecentDaysReturned, error);
+                               if (!stats) {
+                                   std::fprintf(stderr,
+                                                "stats failed: %s\n",
+                                                error.c_str());
+                                   return std::nullopt;
+                               }
+                               return stats_payload(*stats).dump();
+                           });
+    if (!entry) {
+        return http::Response::error(500, "could not read stats");
+    }
+
+    const std::string cacheControl = "public, max-age="
+                                     + std::to_string(deps.cache.ttl().count());
+
+    // A matching validator means the caller already has this exact
+    // body, so it gets no body at all. The ETag and Cache-Control are
+    // repeated on the 304 because a 304 refreshes the cached entry's
+    // freshness, and one without them tells the caller nothing about
+    // how long the copy it just revalidated stays good.
+    if (!entry->etag.empty() && request.header("If-None-Match") == entry->etag) {
+        return http::Response::empty(304)
+            .with("ETag", entry->etag)
+            .with("Cache-Control", cacheControl)
+            .with("Access-Control-Allow-Origin", "*");
+    }
+
+    // Open CORS, on this endpoint only. The data is public, the caller
+    // sends no cookies and no credentials, and pinning one exact origin
+    // would break www., a staging host and a frontend served from
+    // localhost while it is being written. A plain GET with no custom
+    // request headers is a CORS "simple request", so there is no
+    // preflight to answer and no OPTIONS route to add.
+    return http::Response::json(200, entry->body)
+        .with("ETag", entry->etag)
+        .with("Cache-Control", cacheControl)
+        .with("Access-Control-Allow-Origin", "*")
+        .with("X-Content-Type-Options", "nosniff");
 }
 
 http::Response handle_health(const http::Request& /*request*/)

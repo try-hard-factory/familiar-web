@@ -1,3 +1,4 @@
+#include "cache.h"
 #include "config.h"
 #include "db.h"
 #include "handlers.h"
@@ -6,6 +7,7 @@
 #include "ratelimit.h"
 
 #include <atomic>
+#include <chrono>
 #include <csignal>
 #include <cstdio>
 #include <memory>
@@ -76,7 +78,15 @@ int main(int argc, char** argv)
     const std::unique_ptr<fam::http::Server> server = fam::http::make_server(
         config.threads);
 
+    // The public endpoint gets its own limiter and its own cache: a
+    // page reloading the figures must not be able to spend the budget
+    // that keeps POST /v1/launch answering.
+    fam::RateLimiter publicLimiter(config.publicRateLimitPerMinute, 100000);
+    fam::ResponseCache publicCache(
+        std::chrono::seconds(config.publicCacheSeconds));
+
     const fam::Deps deps{*db, rateLimiter, netBudget, config};
+    const fam::PublicDeps publicDeps{*db, publicLimiter, publicCache, config};
 
     server->route(fam::http::Method::Post,
                   "/v1/launch",
@@ -88,6 +98,12 @@ int main(int argc, char** argv)
                   "/healthz",
                   [](const fam::http::Request& request) {
                       return fam::handle_health(request);
+                  });
+
+    server->route(fam::http::Method::Get,
+                  "/v1/public",
+                  [publicDeps](const fam::http::Request& request) {
+                      return fam::handle_public(request, publicDeps);
                   });
 
     if (config.statsToken.empty()) {

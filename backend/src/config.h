@@ -46,6 +46,23 @@ struct Config
     // the sender is stored to enforce it.
     std::int64_t maxNewInstallsPerDay = 20000;
 
+    // Per-IP cap for GET /v1/public, counted in its own limiter.
+    // Higher than the reporting limit because a browser is a different
+    // kind of caller: people looking at the figures must not be able to
+    // spend the budget that keeps reports being accepted.
+    //
+    // Behind a reverse proxy WITHOUT --trust-proxy every request
+    // arrives from the proxy's address, so this becomes one shared
+    // bucket for the whole internet - which is a reason to pass
+    // --trust-proxy there, not a reason to raise this.
+    unsigned publicRateLimitPerMinute = 120;
+
+    // How long one answer from /v1/public is reused, and the max-age
+    // sent with it. Five minutes is what makes the database read once
+    // per window regardless of how many people are looking; 0 queries
+    // on every request, which is only useful while developing.
+    unsigned publicCacheSeconds = 300;
+
     // Set by --trust-proxy. Only then is X-Forwarded-For used for the
     // rate-limit key - trusting that header unconditionally lets any
     // client pick its own bucket and makes rate limiting decorative.

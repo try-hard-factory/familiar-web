@@ -130,13 +130,43 @@ Crow's SSL support is left off.
                       (default: 50)
 --max-new-per-day <n> new installs per day in total, 0 disables
                       (default: 20000)
+--public-rate-limit <n> the same, for GET /v1/public, counted in its own
+                      bucket (default: 120)
+--cache-seconds <n>  how long one /v1/public answer is reused, and the
+                      max-age sent with it (default: 300)
 --trust-proxy        take the client IP from X-Forwarded-For
 -h, --help
 ```
 
 `--trust-proxy` is off by default and should stay off unless a proxy you
 control sets that header. Without a trusted proxy in front, any client
-can send its own `X-Forwarded-For` and pick its own rate-limit bucket.
+can send its own `X-Forwarded-For` and pick its own rate-limit bucket —
+and with a CDN in front of `/v1/public`, every visitor also shares one
+bucket, which is a reason to pass `--trust-proxy` there rather than to
+raise `--public-rate-limit`.
+
+## Demo data
+
+`tools/seed-demo.py` fills a database with 75 days of plausible history
+— four overlapping versions, a growth curve, the lot. The counter only
+accepts reports dated today, so this is the only way to get a history
+to look at:
+
+```sh
+./build/familiar-telemetry --db /tmp/demo.db --port 8099 & sleep 1 && kill %1
+python3 tools/seed-demo.py /tmp/demo.db
+./build/familiar-telemetry --db /tmp/demo.db --port 8099 --cache-seconds 0
+FAMILIAR_TELEMETRY_STATS_TOKEN=dev ./build_debug/familiar-telemetry --port 8099 --db /tmp/tel/t.db --max-new-per-net 3 --max-new-per-day 10 --rate-limit 30
+curl -sS -H 'Authorization: Bearer dev' http://127.0.0.1:8099/v1/stats | python3 -m json.tool
+```
+
+It keeps the two tables consistent with each other, which matters more
+than it sounds: the server increments `daily.launches` and
+`installs.launches` in one transaction, so their sums are equal in any
+database a real deployment can produce. An earlier version of this
+script generated them independently, and the dashboard correctly showed
+two different totals for the same thing — which reads as a bug in the
+dashboard.
 
 ## Checking it end to end, locally
 
@@ -159,8 +189,8 @@ curl -sS -o /dev/null -w '%{http_code}\n' -X POST \
 curl -sS -H 'Authorization: Bearer dev' http://127.0.0.1:8213/v1/stats
 ```
 
-Posting the same id twice gives `launches: 2` and `new_installs: 1` —
-that difference is the whole point of the schema. Without the header the
+Posting the same id twice gives `reporting_days: 2` and
+`new_installs: 1` — that difference is the whole point of the schema. Without the header the
 same request answers `401`.
 
 With the real app, from the desktop repository:
@@ -223,8 +253,8 @@ the sender.
 
 A refused new install still answers **204**. A distinct status would tell
 whoever is probing exactly where the cap sits. The operator sees refusals
-without any extra bookkeeping: `launches` climbs while `new_installs`
-stays flat, both already in `/v1/stats`. `tracked_networks` there is how
+without any extra bookkeeping: `reporting_days` climbs while
+`new_installs` stays flat, both already in `/v1/stats`. `tracked_networks` there is how
 many prefixes the budget currently holds - a count, never the prefixes.
 
 Set any of the three to `0` to disable it.
@@ -266,9 +296,69 @@ curl -H "Authorization: Bearer $FAMILIAR_TELEMETRY_STATS_TOKEN" \
   http://127.0.0.1:8099/v1/stats
 ```
 
-`by_version` groups by each install's **last** reported version, so it
-reads as "installs currently on version X", not "installs that ever ran
-X".
+Both endpoints answer in the same shape, described under
+[`GET /v1/public`](#get-v1public) below; `/v1/stats` adds
+`tracked_networks` to it.
+
+### `GET /v1/public`
+
+The same aggregate as `/v1/stats` minus `tracked_networks`, with no
+token and `Access-Control-Allow-Origin: *`. `304` when the request
+carries a matching `If-None-Match`. Cached for `--cache-seconds` and
+served with the matching `Cache-Control`, so a CDN absorbs the traffic
+and SQLite is read once per window however many people are looking.
+
+```json
+{"schema": 2, "generated": "2026-11-11",
+ "total_installs": 756, "total_reports": 5126, "active_installs_30d": 485,
+ "installs_by_current_version": [{"version": "0.1.0", "installs": 328}],
+ "daily": [{"day": "2026-11-11", "version": "0.1.0",
+            "reporting_days": 61, "new_installs": 9}]}
+```
+
+| Field | What it answers | Can it go down? |
+|---|---|---|
+| `total_installs` | how many installs have ever reported | no |
+| `total_reports` | how many reports have ever arrived | no |
+| `active_installs_30d` | how many reported in the last 30 days | **yes** |
+| `installs_by_current_version` | where every install is **now**, by the version it reported last | an entry disappears when nobody is left on that version |
+| `daily` | what happened on each day: one entry per (day, version) | no — a past day is never rewritten |
+
+The two arrays are different kinds of thing, and conflating them is the
+easiest mistake to make here. `installs_by_current_version` is a
+**snapshot**: an install moves from one entry to another when it
+updates, the entries always sum to `total_installs`, and there is no
+history in it at all. `daily` is a **ledger**: entries accumulate
+during their day and are frozen afterwards, and one day can carry
+several entries — one per version that reported that day.
+
+`reporting_days` counts days on which an install reported, not times the
+application was opened: a client reports at most once per calendar day
+however often it is started. It was called `launches` until the name
+misled the person who wrote the server, which is as clear a verdict on a
+name as it gets. The database column keeps the old name; this is the
+vocabulary other people read.
+
+`schema` is the shape of the ANSWER, not of the report the server
+accepts — those are separate numbers. It went to `2` with the rename
+above: a consumer pinned to `1` is better off refusing than reading
+`launches` out of a body that no longer has one.
+
+**Why this exists rather than letting a page call `/v1/stats`.** A
+public page runs in the visitor's browser, so a token shipped with it is
+published with it — and it would hand out the privileged endpoint, not
+just the figures. It also would not work: a request carrying an
+`Authorization` header is not a CORS *simple request*, so the browser
+sends a preflight first. Crow answers `OPTIONS` by itself with
+`204 Allow: OPTIONS, HEAD, GET` and no `Access-Control-*` headers at
+all, so the browser refuses the real request. Making that path work
+would mean putting CORS headers on the token-protected endpoint, which
+is strictly more exposure than serving public figures publicly.
+
+Open CORS rather than one pinned origin because the data is public, the
+caller sends no cookies and no credentials, and an exact origin breaks
+`www.`, a staging host and a frontend served from `localhost` while it
+is being written.
 
 ### `GET /healthz`
 

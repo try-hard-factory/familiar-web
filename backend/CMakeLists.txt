@@ -136,6 +136,7 @@ endif()
 # tests build at all with no Crow anywhere is the check that the seam in
 # src/http/server.h has not quietly leaked.
 add_library(telemetry_core STATIC
+    src/cache.cpp
     src/config.cpp
     src/db.cpp
     src/handlers.cpp
@@ -196,6 +197,7 @@ if(TELEMETRY_BUILD_TESTS)
 
     add_executable(telemetry-tests
         tests/fake_backend.cpp
+        tests/cache_test.cpp
         tests/config_test.cpp
         tests/db_test.cpp
         tests/handlers_test.cpp

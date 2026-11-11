@@ -1,5 +1,6 @@
 #include "support/temp_db.h"
 
+#include "cache.h"
 #include "config.h"
 #include "handlers.h"
 #include "hashing.h"
@@ -9,8 +10,11 @@
 
 #include <gtest/gtest.h>
 
+#include <chrono>
 #include <cstdio>
+#include <memory>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include <nlohmann/json.hpp>
@@ -60,6 +64,44 @@ protected:
     fam::Config config_;
     std::unique_ptr<fam::RateLimiter> limiter_;
     std::unique_ptr<fam::NetBudget> budget_;
+};
+
+// Reading a header off a const Response: map::operator[] is not const,
+// and .at() throws on a header a test is checking the absence of.
+std::string header_of(const fam::http::Response& response, std::string_view name)
+{
+    const auto it = response.headers.find(name);
+    return it == response.headers.end() ? std::string{} : it->second;
+}
+
+fam::http::Request public_request()
+{
+    fam::http::Request request;
+    request.method = fam::http::Method::Get;
+    request.path = "/v1/public";
+    request.clientIp = "10.0.0.1";
+    return request;
+}
+
+// The public endpoint needs a response cache and nothing else new. The
+// TTL is zero here so each test answers from the database it just wrote
+// to; the cache's own expiry is tested in cache_test.cpp with a fake
+// clock rather than by waiting.
+class PublicHandlersTest : public HandlersTest
+{
+protected:
+    void SetUp() override
+    {
+        HandlersTest::SetUp();
+        cache_ = std::make_unique<fam::ResponseCache>(std::chrono::seconds(0));
+    }
+
+    fam::PublicDeps publicDeps()
+    {
+        return fam::PublicDeps{*db_, *limiter_, *cache_, config_};
+    }
+
+    std::unique_ptr<fam::ResponseCache> cache_;
 };
 
 } // namespace
@@ -281,14 +323,16 @@ TEST_F(HandlersTest, StatsReturnsTheAggregateCountsWithTheRightToken)
     const auto body = nlohmann::json::parse(response.body, nullptr, false);
     ASSERT_FALSE(body.is_discarded());
     EXPECT_EQ(body.value("total_installs", -1), 1);
-    EXPECT_EQ(body.value("total_launches", -1), 1);
+    EXPECT_EQ(body.value("total_reports", -1), 1);
     EXPECT_TRUE(body.contains("active_installs_30d"));
-    ASSERT_TRUE(body.contains("by_version"));
-    ASSERT_TRUE(body["by_version"].is_array());
-    ASSERT_EQ(body["by_version"].size(), 1U);
-    EXPECT_EQ(body["by_version"][0].value("version", std::string{}), "0.0.17");
-    ASSERT_TRUE(body.contains("recent"));
-    EXPECT_TRUE(body["recent"].is_array());
+    ASSERT_TRUE(body.contains("installs_by_current_version"));
+    ASSERT_TRUE(body["installs_by_current_version"].is_array());
+    ASSERT_EQ(body["installs_by_current_version"].size(), 1U);
+    EXPECT_EQ(body["installs_by_current_version"][0].value("version",
+                                                           std::string{}),
+              "0.0.17");
+    ASSERT_TRUE(body.contains("daily"));
+    EXPECT_TRUE(body["daily"].is_array());
 
     // Not even the hash is served, let alone an id: /v1/stats is
     // aggregate-only by construction.
@@ -501,4 +545,104 @@ TEST_F(HandlersTest, StatsReportsHowManyNetworksTheBudgetIsTracking)
     EXPECT_EQ(body.value("tracked_networks", -1), 1);
     // The prefix itself is never served - only how many there are.
     EXPECT_EQ(response.body.find("203.0.113"), std::string::npos);
+}
+
+// ─── GET /v1/public ───────────────────────────────────────────────────
+
+// No token, and - the reason this endpoint exists at all - usable from
+// a browser: a page cannot send an Authorization header without turning
+// the request into a CORS preflight the server has no route for.
+TEST_F(PublicHandlersTest, NeedsNoTokenAndCarriesNoOperationalFields)
+{
+    config_.statsToken.clear();
+    ASSERT_EQ(fam::handle_launch(launch_request(valid_body()), deps()).status,
+              204);
+
+    const auto response = fam::handle_public(public_request(), publicDeps());
+    ASSERT_EQ(response.status, 200);
+    EXPECT_EQ(response.contentType, "application/json; charset=utf-8");
+    EXPECT_EQ(header_of(response, "Access-Control-Allow-Origin"), "*");
+    EXPECT_EQ(header_of(response, "X-Content-Type-Options"), "nosniff");
+    EXPECT_FALSE(header_of(response, "ETag").empty());
+    EXPECT_NE(header_of(response, "Cache-Control").find("max-age="),
+              std::string::npos);
+
+    const auto body = nlohmann::json::parse(response.body);
+    EXPECT_EQ(body["schema"], 2);
+    EXPECT_EQ(body["total_installs"], 1);
+    EXPECT_EQ(body["total_reports"], 1);
+    ASSERT_TRUE(body["installs_by_current_version"].is_array());
+    EXPECT_EQ(body["installs_by_current_version"][0]["version"], "0.0.17");
+    ASSERT_TRUE(body["daily"].is_array());
+    EXPECT_EQ(body["daily"][0]["reporting_days"], 1);
+    // tracked_networks says something about the server, not about the
+    // application, and belongs to the token-protected endpoint only.
+    EXPECT_FALSE(body.contains("tracked_networks"));
+}
+
+TEST_F(PublicHandlersTest, StatsKeepsTheOperationalFieldAndGetsNoCors)
+{
+    const auto request = stats_request("Bearer test-token");
+    const auto response = fam::handle_stats(request, deps());
+    ASSERT_EQ(response.status, 200);
+    const auto body = nlohmann::json::parse(response.body);
+    EXPECT_TRUE(body.contains("tracked_networks"));
+    // A cached or cross-origin-readable copy of privileged output is
+    // still privileged output.
+    EXPECT_TRUE(header_of(response, "Access-Control-Allow-Origin").empty());
+    EXPECT_TRUE(header_of(response, "Cache-Control").empty());
+}
+
+// A caller that already has these exact figures gets no body, and still
+// learns how long the copy it just revalidated stays good.
+TEST_F(PublicHandlersTest, AMatchingEtagIsAnsweredWith304)
+{
+    const auto first = fam::handle_public(public_request(), publicDeps());
+    ASSERT_EQ(first.status, 200);
+    const std::string etag = header_of(first, "ETag");
+
+    auto request = public_request();
+    request.headers.emplace("If-None-Match", etag);
+    const auto second = fam::handle_public(request, publicDeps());
+    EXPECT_EQ(second.status, 304);
+    EXPECT_TRUE(second.body.empty());
+    EXPECT_EQ(header_of(second, "ETag"), etag);
+    EXPECT_FALSE(header_of(second, "Cache-Control").empty());
+    // Without this a browser discards the revalidated response.
+    EXPECT_EQ(header_of(second, "Access-Control-Allow-Origin"), "*");
+
+    auto stale = public_request();
+    stale.headers.emplace("If-None-Match", "\"0000000000000000\"");
+    EXPECT_EQ(fam::handle_public(stale, publicDeps()).status, 200);
+}
+
+TEST_F(PublicHandlersTest, TheEtagChangesWhenTheNumbersDo)
+{
+    const std::string before
+        = header_of(fam::handle_public(public_request(), publicDeps()), "ETag");
+
+    ASSERT_EQ(fam::handle_launch(launch_request(valid_body()), deps()).status,
+              204);
+
+    const std::string after
+        = header_of(fam::handle_public(public_request(), publicDeps()), "ETag");
+    EXPECT_NE(before, after);
+}
+
+TEST_F(PublicHandlersTest, IsRateLimited)
+{
+    limiter_ = std::make_unique<fam::RateLimiter>(1, 64);
+    EXPECT_EQ(fam::handle_public(public_request(), publicDeps()).status, 200);
+    EXPECT_EQ(fam::handle_public(public_request(), publicDeps()).status, 429);
+}
+
+TEST_F(PublicHandlersTest, AnEmptyDatabaseIsZeroesNotAnError)
+{
+    const auto response = fam::handle_public(public_request(), publicDeps());
+    ASSERT_EQ(response.status, 200);
+    const auto body = nlohmann::json::parse(response.body);
+    EXPECT_EQ(body["total_installs"], 0);
+    EXPECT_EQ(body["total_reports"], 0);
+    EXPECT_TRUE(body["daily"].empty());
+    EXPECT_TRUE(body["installs_by_current_version"].empty());
 }

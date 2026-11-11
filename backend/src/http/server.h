@@ -58,6 +58,13 @@ struct Response
     int status = 200;
     std::string contentType;
     std::string body;
+    // Anything beyond Content-Type: Cache-Control, ETag and the CORS
+    // header on the public endpoint. A map rather than named fields
+    // because the backend adapter writes it out blindly - adding a
+    // header must not mean touching this seam again. Content-Type stays
+    // its own field: every response has one or deliberately has none
+    // (204), which is not true of anything in here.
+    HeaderMap headers;
 
     static Response json(int status, std::string body);
     // 204 and friends: no body, and deliberately no content type either.
@@ -66,6 +73,10 @@ struct Response
     // Small JSON error envelope, so every failure path answers in the
     // same shape instead of each handler inventing one.
     static Response error(int status, std::string_view message);
+
+    // Chainable so a handler can finish in one expression:
+    //   return Response::json(200, body).with("ETag", tag);
+    Response& with(std::string name, std::string value);
 };
 
 using Handler = std::function<Response(const Request&)>;

@@ -53,6 +53,9 @@ Usage: familiar-telemetry [options]
   --db <path>             SQLite database file (default: familiar-telemetry.db)
   --threads <n>           request threads (default: 2)
   --rate-limit <n>        max requests per IP per minute (default: 30)
+  --public-rate-limit <n> same, for GET /v1/public (default: 120)
+  --cache-seconds <n>     how long one /v1/public answer is reused, and
+                          the max-age sent with it (default: 300)
   --max-new-per-net <n>   max new installs per /24 or /48 per day, 0=off
                           (default: 50)
   --max-new-per-day <n>   max new installs per day in total, 0=off
@@ -68,6 +71,8 @@ Environment:
 
 Endpoints:
   POST /v1/launch         {"schema":1,"install_id":"<uuid>","version":"x.y.z"}
+  GET  /v1/public         the same counts without the operational field,
+                          no token, CORS open, cached
   GET  /v1/stats          aggregate counts (needs the token above)
   GET  /healthz           liveness
 )";
@@ -180,6 +185,39 @@ ConfigResult parse_config(int argc, char** argv)
                                     false};
             }
             config.rateLimitPerMinute = static_cast<unsigned>(*parsed);
+            continue;
+        }
+
+        if (arg == "--public-rate-limit") {
+            if (!take_value(argc, argv, i, arg, value, error)) {
+                return ConfigResult{std::nullopt, error, false};
+            }
+            const auto parsed = to_ulong(value);
+            if (!parsed || *parsed > 1000000) {
+                return ConfigResult{std::nullopt,
+                                    "--public-rate-limit must be 0..1000000, "
+                                    "got "
+                                        + value,
+                                    false};
+            }
+            config.publicRateLimitPerMinute = static_cast<unsigned>(*parsed);
+            continue;
+        }
+
+        if (arg == "--cache-seconds") {
+            if (!take_value(argc, argv, i, arg, value, error)) {
+                return ConfigResult{std::nullopt, error, false};
+            }
+            const auto parsed = to_ulong(value);
+            // A day is already far past useful; the bound is here so a
+            // typo cannot pin a stale answer until the next restart.
+            if (!parsed || *parsed > 86400) {
+                return ConfigResult{std::nullopt,
+                                    "--cache-seconds must be 0..86400, got "
+                                        + value,
+                                    false};
+            }
+            config.publicCacheSeconds = static_cast<unsigned>(*parsed);
             continue;
         }
 

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "cache.h"
 #include "http/server.h"
 
 #include <string>
@@ -28,9 +29,34 @@ struct Deps
     const Config& config;
 };
 
+// The one endpoint anyone may call for the figures. Deliberately NOT
+// part of Deps above: it needs a response cache and the launch endpoint
+// does not, and it is limited by its own RateLimiter instance so that
+// a page reloading the figures cannot spend the budget that keeps the
+// reporting endpoint answering.
+struct PublicDeps
+{
+    Db& db;
+    RateLimiter& rateLimiter;
+    ResponseCache& cache;
+    const Config& config;
+};
+
 http::Response handle_launch(const http::Request& request, Deps deps);
 http::Response handle_stats(const http::Request& request, Deps deps);
 http::Response handle_health(const http::Request& request);
+// GET /v1/public - the same aggregate as /v1/stats minus the
+// operational counter, with no token and with CORS open.
+//
+// Why this exists rather than letting a page call /v1/stats with a
+// token: a public page runs in the visitor's browser, so any token in
+// it is published with it - and a request carrying an Authorization
+// header is not a CORS "simple request", so it would also need an
+// OPTIONS route and CORS headers ON the token-protected endpoint. That
+// is strictly more exposure than serving the public figures publicly.
+//
+// Answers 304 to a matching If-None-Match.
+http::Response handle_public(const http::Request& request, PublicDeps deps);
 
 // Exposed for testing, and because getting either wrong is how junk
 // ends up in the database.
