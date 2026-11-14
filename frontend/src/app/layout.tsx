@@ -44,6 +44,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      // THEME_SCRIPT below stamps data-theme on this very element before
+      // React hydrates, so the DOM React finds has an attribute the
+      // server-rendered HTML does not. That is the whole point of the
+      // script - the alternative is rendering in the wrong theme and
+      // flashing - but React compares the two and reports a mismatch.
+      // This silences the comparison for THIS element's own attributes
+      // only, one level deep; everything inside is still checked.
+      suppressHydrationWarning
     >
       <head>
         {/* Before the first paint, so a chosen theme never flashes the
