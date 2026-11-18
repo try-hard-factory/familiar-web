@@ -1,0 +1,24 @@
+services:
+  site:
+    image: ghcr.io/try-hard-factory/familiar-web-site:latest
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - telemetry
+
+  telemetry:
+    image: ghcr.io/try-hard-factory/familiar-web-telemetry:latest
+    restart: unless-stopped
+    volumes:
+      - telemetry_data:/data
+
+volumes:
+  caddy_data:
+  caddy_config:
+  telemetry_data:

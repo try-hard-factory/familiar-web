@@ -1,0 +1,10 @@
+[Unit]
+Description=Check for new familiar images every 15 minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=15min
+Unit=familiar-update.service
+
+[Install]
+WantedBy=timers.target

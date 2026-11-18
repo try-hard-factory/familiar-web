@@ -1,0 +1,9 @@
+.git
+**/node_modules
+**/.next
+**/out
+**/build
+**/build_*
+**/coverage_reports
+**/compile_commands.json
+**/.env*

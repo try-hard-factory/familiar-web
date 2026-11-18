@@ -84,7 +84,7 @@ before tagging a version. Older descriptions can be edited on GitHub.
 Like download links, changelogs change on the site after a rebuild and deploy.
 
 **The counter — in the browser, at view time.** `/stats` fetches
-`https://telemetry.<domain>/v1/public`: public JSON, CORS open, cached
+`/v1/public` from the same origin in production: public JSON, cached
 five minutes with an `ETag`. Baking those numbers in at build time would
 freeze them between deploys, which is the one thing a counter must not
 do.

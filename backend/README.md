@@ -1,7 +1,7 @@
 # familiar-telemetry
 
 Counts unique installs and launches of the desktop app. Its own CMake
-project, in its own repository: the app build never sees Crow, OpenSSL or
+project, separate from the desktop app: the app build never sees Crow, OpenSSL or
 SQLite, and a distribution maintainer packaging the app never builds this.
 
 ## What it stores, and what it cannot

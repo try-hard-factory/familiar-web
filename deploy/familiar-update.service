@@ -1,0 +1,11 @@
+[Unit]
+Description=Pull and start the latest familiar site and telemetry images
+Wants=network-online.target
+After=network-online.target docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/familiar
+ExecStart=/usr/bin/docker compose -f /opt/familiar/compose.yaml pull
+ExecStart=/usr/bin/docker compose -f /opt/familiar/compose.yaml up -d

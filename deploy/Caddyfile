@@ -1,0 +1,14 @@
+familiar-app.net, www.familiar-app.net {
+    @www host www.familiar-app.net
+    redir @www https://familiar-app.net{uri} permanent
+
+    @telemetry path /v1/launch /v1/public
+    handle @telemetry {
+        reverse_proxy telemetry:8099
+    }
+
+    handle {
+        root * /srv
+        file_server
+    }
+}
