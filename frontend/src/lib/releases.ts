@@ -8,8 +8,8 @@
 // for anyone with JavaScript off.
 //
 // The cost of baking it in is that a new release does not appear until
-// the site is rebuilt. That is what the `release: published` workflow
-// trigger is for.
+// the site is rebuilt and deployed. Wire a release-published trigger to
+// that deployment once hosting is chosen.
 
 export const REPO_OWNER = "try-hard-factory";
 export const REPO_NAME = "familiar";
@@ -26,8 +26,6 @@ export type Asset = {
   kind: string;
   /** Shown next to the button when it is not the whole story. */
   note?: string;
-  /** The one offered first for that platform. */
-  primary: boolean;
   /** Position within its platform, from the rule order below. GitHub
    *  returns assets in upload order, which is an accident of the CI
    *  matrix rather than an order a reader would pick. */
@@ -68,9 +66,8 @@ const RULES: {
   platform: Platform;
   kind: string;
   note?: string;
-  primary?: boolean;
 }[] = [
-  { test: /\.msi$/i, platform: "windows", kind: "Installer", primary: true },
+  { test: /\.msi$/i, platform: "windows", kind: "Installer" },
   { test: /win(64)?.*\.zip$/i, platform: "windows", kind: "Portable ZIP" },
   {
     test: /\.dmg$/i,
@@ -79,9 +76,8 @@ const RULES: {
     // Stated rather than discovered after downloading 40 MB: there is
     // no Intel build in the matrix at all.
     note: "Apple Silicon only",
-    primary: true,
   },
-  { test: /\.AppImage$/i, platform: "linux", kind: "AppImage", primary: true },
+  { test: /\.AppImage$/i, platform: "linux", kind: "AppImage" },
   { test: /\.deb$/i, platform: "linux", kind: "Debian / Ubuntu" },
   { test: /\.rpm$/i, platform: "linux", kind: "Fedora / RHEL" },
   { test: /\.flatpak$/i, platform: "linux", kind: "Flatpak" },
@@ -100,7 +96,6 @@ function classify(asset: GitHubAsset): Asset | null {
         platform: rule.platform,
         kind: rule.kind,
         note: rule.note,
-        primary: rule.primary === true,
       };
     }
   }
@@ -150,8 +145,8 @@ async function fetchReleases(): Promise<GitHubRelease[]> {
 
 /**
  * Every published release, newest first. Drafts are dropped;
- * pre-releases are kept and marked, because /releases should show them
- * even though /download should not offer them.
+ * pre-releases are kept and marked, because the beta download page may
+ * offer them too.
  *
  * A failure here fails the build on purpose. A site that silently
  * deploys with no download buttons is worse than one that does not
@@ -159,13 +154,16 @@ async function fetchReleases(): Promise<GitHubRelease[]> {
  */
 export async function getReleases(): Promise<Release[]> {
   const releases = await fetchReleases();
-  return releases.filter((release) => !release.draft).map(toRelease);
+  return releases
+    .filter((release) => !release.draft)
+    .map(toRelease)
+    .sort((a, b) => Date.parse(b.published) - Date.parse(a.published));
 }
 
-/** The newest stable release - what /download offers. */
+/** The newest published release, including a beta pre-release. */
 export async function getLatestRelease(): Promise<Release | null> {
   const releases = await getReleases();
-  return releases.find((release) => !release.prerelease) ?? null;
+  return releases[0] ?? null;
 }
 
 export function formatSize(bytes: number): string {

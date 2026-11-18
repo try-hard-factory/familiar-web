@@ -9,7 +9,7 @@ Two halves, deployed to two names:
 | Directory | What it is | Where it is meant to run |
 |---|---|---|
 | [`backend/`](backend/) | `familiar-telemetry` — counts unique installs and launches | `telemetry.<domain>` |
-| `frontend/` | the page that draws those counts | `<domain>` |
+| `frontend/` | the website, handbook, downloads, and public counter | `<domain>` |
 
 The split into two names is what makes the frontend a cross-origin client
 of the backend, which is why the public endpoint needs a CORS header the
@@ -35,8 +35,9 @@ what it is built so as not to store.
 
 ## Frontend
 
-Not written yet. `frontend/README.md` holds the design that was agreed
-before the split, so the decisions do not have to be made twice.
+The Next.js frontend exports static files. It includes the landing page,
+downloads, handbook, release index, roadmap, privacy description, and public stats.
+See [`frontend/README.md`](frontend/README.md) for its build and data flows.
 
 ## What the app is told to talk to
 

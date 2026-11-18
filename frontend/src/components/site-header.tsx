@@ -2,23 +2,23 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { ThemeToggle } from "@/components/theme-toggle";
-import { REPO_URL, SITE_NAME } from "@/lib/site";
+import { SITE_NAME } from "@/lib/site";
 
 const NAV = [
   { href: "/download/", label: "Download" },
   { href: "/docs/", label: "Docs" },
   { href: "/releases/", label: "Releases" },
-  { href: "/blog/", label: "Blog" },
+  { href: "/roadmap/", label: "Roadmap" },
   { href: "/stats/", label: "Stats" },
 ];
 
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-page/80 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3 sm:px-6">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-y-2 px-4 py-3 sm:flex-nowrap sm:gap-x-6 sm:px-6">
         <Link
           href="/"
-          className="flex items-center gap-2.5 font-semibold tracking-tight"
+          className="flex shrink-0 items-center gap-2.5 font-semibold tracking-tight"
         >
           <Image
             src="/icon.png"
@@ -31,7 +31,7 @@ export function SiteHeader() {
           <span className="text-[17px]">{SITE_NAME}</span>
         </Link>
 
-        <nav className="flex flex-1 flex-wrap items-center gap-x-5 gap-y-2 text-sm text-ink-2">
+        <nav className="order-3 flex w-full items-center justify-between gap-3 overflow-x-auto whitespace-nowrap text-sm text-ink-2 sm:order-none sm:w-auto sm:flex-1 sm:justify-start sm:gap-x-5">
           {NAV.map((item) => (
             <Link
               key={item.href}
@@ -43,15 +43,7 @@ export function SiteHeader() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-4">
-          <a
-            href={REPO_URL}
-            className="text-sm text-ink-2 transition-colors hover:text-ink"
-          >
-            GitHub
-          </a>
-          <ThemeToggle />
-        </div>
+        <ThemeToggle />
       </div>
     </header>
   );

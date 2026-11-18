@@ -1,15 +1,30 @@
 import Link from "next/link";
 
+import { DiscordIcon, XIcon } from "@/components/social-icons";
 import { ISSUES_URL, LICENSE, REPO_URL, SITE_NAME } from "@/lib/site";
 
 export function SiteFooter() {
   return (
-    <footer className="mt-24 border-t border-line">
+    <footer className="mt-16 border-t border-line">
+      <section aria-labelledby="community-title" className="mx-auto max-w-6xl px-4 pt-10 sm:px-6">
+        <div className="flex flex-col gap-6 rounded-2xl border border-line bg-surface p-6 sm:p-8 lg:flex-row lg:items-center lg:justify-between">
+          <div>
+            <p className="text-xs font-semibold tracking-wider text-accent uppercase">Community</p>
+            <h2 id="community-title" className="mt-2 text-xl font-semibold">Follow familiar</h2>
+            <p className="mt-2 text-sm text-ink-2">Release updates on X, feedback and discussion on Discord.</p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <a href="https://x.com/familiar_app" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-lg border border-line bg-page px-5 py-3 font-medium text-ink transition-colors hover:border-accent hover:bg-surface-2"><XIcon />Follow on X</a>
+            <a href="https://discord.gg/3672sNT5qA" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-3 font-medium text-on-accent transition-colors hover:bg-accent-2"><DiscordIcon />Join Discord</a>
+          </div>
+        </div>
+      </section>
+
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
         <div>
           <p className="font-semibold">{SITE_NAME}</p>
           <p className="mt-2 text-sm text-ink-3">
-            Reference board for 2D/3D artists.
+            An open source reference board for 2D/3D artists.
           </p>
         </div>
 
@@ -38,13 +53,13 @@ export function SiteFooter() {
               </Link>
             </li>
             <li>
-              <Link className="hover:text-ink" href="/blog/">
-                Blog
+              <Link className="hover:text-ink" href="/stats/">
+                Install counter
               </Link>
             </li>
             <li>
-              <Link className="hover:text-ink" href="/stats/">
-                Install counter
+              <Link className="hover:text-ink" href="/roadmap/">
+                Roadmap
               </Link>
             </li>
           </ul>
@@ -73,7 +88,7 @@ export function SiteFooter() {
       </div>
 
       <div className="mx-auto max-w-6xl px-4 pb-12 text-sm text-ink-3 sm:px-6">
-        {LICENSE} · built by try-hard-factory
+        © {new Date().getUTCFullYear()} try-hard-factory · {LICENSE}
       </div>
     </footer>
   );

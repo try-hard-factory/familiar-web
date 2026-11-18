@@ -1,19 +1,19 @@
 # frontend
 
-The project's website: landing page, downloads, documentation, release
-notes, blog, and the public install counter. Next.js, exported to
+The project's website: landing page, downloads, handbook, release
+index, roadmap, and the public install counter. Next.js, exported to
 static files.
 
-Built so far: the landing page, `/download` and `/stats`. `/docs`,
-`/releases` and `/blog` exist as "in progress" pages — a link in our own
-navigation that 404s reads as a broken site rather than an unfinished
-one, and each of them points at the nearest thing that already exists.
-The MDX pipeline is configured and unused until they have content.
+Built: the landing page, `/download`, `/stats`, the `/docs` handbook,
+`/releases`, `/roadmap`, and `/privacy`. The handbook has eight chapters, a local
+video tutorial, a chapter sidebar, page contents, and previous/next
+navigation. Its source is `src/lib/handbook.tsx`, written from
+`familiar/docs/features.md` and the current action registry. The
+optimized video and poster are in `public/`; the original is not kept
+in this repository.
 
-`/privacy` is linked from the footer and does **not** exist yet. It is
-not a placeholder candidate: it is the page the application's own
-consent dialog refers to, and a page about what is collected has to be
-right rather than present.
+The homepage uses a frame from the supplied tutorial to show the real
+application. The MDX pipeline is configured but not used.
 
 ## Shape
 
@@ -39,7 +39,7 @@ remembered:
 | `typescript` | see note | — |
 | `tailwindcss` + `@tailwindcss/postcss` | 4.3.5 | styling; the palette lives in CSS variables so charts and chrome share one source |
 | `recharts` | 3.10.1 | charts as SVG, not canvas: the text stays selectable, translatable and reachable by a screen reader |
-| `@next/mdx` | 16.4.6 | docs, blog and release notes as files in the repo, no CMS |
+| `@next/mdx` | 16.4.6 | reserved for possible future editorial pages |
 
 **TypeScript note.** `latest` is now 7.0.2 — the rewritten compiler.
 Whether Next 16's own types build cleanly under it is [Непроверено];
@@ -52,27 +52,36 @@ Whether Next 16's own types build cleanly under it is [Непроверено];
 |---|---|
 | `/` | what the app is, screenshots, one download button for the visitor's OS |
 | `/download` | every platform and format, requirements, checksums |
-| `/docs`, `/docs/[...slug]` | documentation, MDX |
-| `/blog`, `/blog/[slug]` | blog, MDX |
-| `/releases` | release notes |
+| `/docs`, `/docs/[slug]` | handbook chapters and tutorial |
+| `/roadmap` | coming soon, while project tasks are organized on GitHub |
+| `/releases` | index of published GitHub releases |
 | `/stats` | the install counter |
-| `/privacy` | privacy policy — needed anyway by the `NOTE FOR REVIEW` marker in the app's consent dialog |
+| `/privacy` | plain-language privacy description based on `familiar/PRIVACY.md` |
 
 ## Where the data comes from
 
-**Downloads — build time, with a rebuild trigger.** Release assets carry
+**Downloads — build time.** Release assets carry
 the version in the filename (`familiar-0.0.17-x86_64.AppImage`), so
 there is no permanent `/releases/latest/download/<name>` URL to hardcode.
-The release list is read at build time and a GitHub Action rebuilds the
-site on `release: published`. That keeps the links correct, keeps them
-working with JavaScript disabled, and never touches the GitHub API from
+The release list is read at build time. The site must be rebuilt and
+deployed after a new release; that deployment trigger has not been wired
+up yet. Build-time data keeps the links working with JavaScript disabled
+and never touches the GitHub API from
 a visitor's browser, where the unauthenticated limit is 60 requests an
 hour per address.
 
-Platform coverage as of `v0.0.17`: Windows `.msi` and `.zip`; macOS
-`.dmg` **arm64 only** — there is no Intel build, and the page has to say
-so rather than let an Intel Mac download something that will not run;
-Linux `.AppImage`, `.deb`, `.rpm`, `.tar.gz`, `.snap`, `.flatpak`.
+During beta, `/download` links only the Windows Portable ZIP and Linux
+AppImage from the newest published release, including pre-releases.
+Other attached packages are shown disabled. macOS is marked coming soon.
+All files remain available
+on GitHub's release page. The website still needs a rebuild and deploy
+after release assets have finished uploading before a new version appears.
+
+**Changelogs — build time.** `/releases` renders each GitHub Release
+description as Markdown. The client release workflow fills a new
+description from `familiar/misc/LATEST_RELEASE_BODY`, so update that file
+before tagging a version. Older descriptions can be edited on GitHub.
+Like download links, changelogs change on the site after a rebuild and deploy.
 
 **The counter — in the browser, at view time.** `/stats` fetches
 `https://telemetry.<domain>/v1/public`: public JSON, CORS open, cached
@@ -171,5 +180,5 @@ the order of the slots is the safety mechanism, not decoration. See
 
 - **Hosting.** Cloudflare Pages or nginx on the same Hetzner box. The
   output is the same either way, so this can be decided at deploy time.
-- **Screenshots.** The app's own screenshots do not exist yet (they are
-  on the pre-release checklist). The landing page keeps slots for them.
+- **Screenshots.** The homepage has a frame from the tutorial. Dedicated
+  release screenshots are still on the pre-release checklist.

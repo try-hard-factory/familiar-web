@@ -12,7 +12,7 @@ export const SITE_TAGLINE = "Reference board for 2D/3D artists";
 
 export const SITE_DESCRIPTION =
   "A canvas for collecting, arranging and annotating reference images. " +
-  "Free and open source, for Linux, Windows and macOS.";
+  "Free and open source for Linux and Windows. macOS (Apple Silicon) is coming soon.";
 
 // PLACEHOLDER: no domain is registered yet. Used for absolute URLs in
 // metadata (Open Graph, sitemap); a wrong value here shows up as broken

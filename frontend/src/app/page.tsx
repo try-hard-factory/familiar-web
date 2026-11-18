@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import { DiscordIcon, XIcon } from "@/components/social-icons";
 import { REPO_URL, SITE_TAGLINE } from "@/lib/site";
 
 // What the application actually does, taken from the features that are
@@ -8,85 +9,62 @@ import { REPO_URL, SITE_TAGLINE } from "@/lib/site";
 // on a landing page.
 const FEATURES = [
   {
-    title: "An endless canvas",
-    body: "Drop images anywhere, pan, zoom, scale and rotate them. The board is as big as the work needs.",
+    title: "Reference above your work",
+    body: "Keep the board always on top, adjust its opacity, and let clicks pass through to your drawing app.",
+  },
+  {
+    title: "Notes that follow pictures",
+    body: "Attach a note to an image and it follows through moves, transforms, groups, copies, and deletes.",
   },
   {
     title: "Groups inside groups",
-    body: "Collect related references into a group, and groups into groups, nested as deep as you want. Move one and everything inside follows.",
+    body: "Collect related references into groups, nest groups as deeply as you need, and see them in the hierarchy panel.",
   },
   {
-    title: "Notes pinned to a picture",
-    body: "Attach text to a reference instead of to a corner of the board. The note travels with the image it belongs to.",
+    title: "Multiple projects in tabs",
+    body: "Keep several boards open in one window. Each tab has its own project file, undo history, and unsaved state.",
   },
   {
-    title: "Animated references",
-    body: "Animated GIFs play on the canvas, so motion reference sits beside the stills it belongs with.",
+    title: "Work that survives a crash",
+    body: "Recovery keeps separate copies of changed boards and offers them back after an unclean exit.",
   },
   {
-    title: "Boards that survive a crash",
-    body: "Work is saved to a .fml project file, autosaved while you work, and offered back after an unclean exit.",
-  },
-  {
-    title: "Out of the way",
-    body: "Adjustable window transparency and always-on-top, so the board can sit over the thing you are drawing in.",
+    title: "Edit without losing originals",
+    body: "Crop, flip, scale, rotate, change opacity, or show grayscale. Reset transformations when you need to.",
   },
 ];
 
-function BoardComposition() {
-  // Decorative, and deliberately abstract rather than a mock screenshot
-  // of an application that has none taken yet: cards on a canvas, which
-  // is what the thing is.
-  // TODO: replace with real screenshots once they exist (they are on the
-  // pre-release checklist).
-  const cards = [
-    {
-      position: "-rotate-6 top-4 left-2 h-40 w-32 sm:h-52 sm:w-44",
-      tint: "from-brand to-surface-2",
-    },
-    {
-      position: "rotate-3 top-16 left-28 h-52 w-44 sm:h-64 sm:w-56 sm:left-44",
-      tint: "from-brand-soft to-brand",
-    },
-    {
-      position: "-rotate-2 top-2 right-6 h-36 w-28 sm:h-44 sm:w-36",
-      tint: "from-accent-deep to-surface-2",
-    },
-    {
-      position: "rotate-6 bottom-6 right-2 h-44 w-36 sm:h-56 sm:w-48",
-      tint: "from-brand to-surface",
-    },
-  ];
+const CAPABILITIES = [
+  {
+    title: "Collect",
+    items: ["Drag and drop files or images from a browser", "Paste images, files, or text", "Import camera RAW files and animated GIFs", "Optimize large images on import"],
+  },
+  {
+    title: "Compose",
+    items: ["Pan and zoom an endless canvas", "Arrange and normalize image sizes", "Crop, flip, and change opacity", "Group items and inspect the hierarchy"],
+  },
+  {
+    title: "Keep and share",
+    items: ["Open multiple projects in tabs", "Save editable .fml projects", "Export PNG, JPEG, or SVG scenes", "Use autosave and crash recovery"],
+  },
+];
+
+function AppPreview() {
   return (
-    <div
-      aria-hidden
-      className="canvas-grid relative h-[22rem] overflow-hidden rounded-2xl border border-line bg-surface sm:h-[26rem]"
-    >
-      {cards.map((card) => (
-        <div
-          key={card.position}
-          className={`absolute overflow-hidden rounded-lg border border-brand-soft/40 bg-gradient-to-br shadow-2xl shadow-black/40 ${card.tint} ${card.position}`}
-        >
-          {/* The light edge a framed picture catches - enough to read as
-              an image rather than a grey rectangle, without pretending
-              to be one. */}
-          <div className="h-full w-full bg-gradient-to-t from-black/40 via-transparent to-ink/10" />
-        </div>
-      ))}
-      <div className="absolute bottom-8 left-1/2 flex -translate-x-1/2 items-center gap-3 rounded-xl border border-accent-deep bg-page/90 px-4 py-3 shadow-2xl shadow-black/40">
+    <figure>
+      <div className="relative aspect-[1.43] overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_24px_80px_rgba(0,0,0,.18)]">
         <Image
-          src="/icon.png"
-          alt=""
-          width={36}
-          height={36}
-          className="rounded-lg"
+          src="/familiar-app.jpg"
+          alt="The familiar desktop app with two project tabs and three cat reference images on its canvas"
+          width={1920}
+          height={1080}
+          priority
+          className="absolute max-w-none"
+          style={{ width: "218%", height: "auto", left: "-36.4%", top: "-19.5%" }}
         />
-        <div className="text-xs leading-tight">
-          <p className="font-medium text-ink">references.fml</p>
-          <p className="text-ink-3">14 images · 3 groups</p>
-        </div>
       </div>
-    </div>
+      <figcaption className="mt-3 text-sm text-ink-3">The familiar desktop app, shown in the <Link href="/docs/#tutorial" className="text-accent hover:text-accent-2">video tutorial</Link>.</figcaption>
+    </figure>
   );
 }
 
@@ -107,6 +85,13 @@ export default function Home() {
         />
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pt-16 pb-20 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:pt-24">
           <div>
+            <div className="mb-5 flex flex-wrap items-center gap-2">
+              <span className="inline-flex rounded-full border border-accent/50 bg-accent-deep px-3 py-1 text-xs font-semibold tracking-wide text-accent uppercase">
+                Open source · GPL-3.0
+              </span>
+              <a href="https://x.com/familiar_app" target="_blank" rel="noopener noreferrer" aria-label="familiar on X" className="inline-flex items-center gap-1.5 rounded-full border border-line bg-page/70 px-3 py-1 text-xs font-medium text-ink-2 transition-colors hover:border-accent hover:text-accent"><XIcon />X</a>
+              <a href="https://discord.gg/3672sNT5qA" target="_blank" rel="noopener noreferrer" aria-label="familiar on Discord" className="inline-flex items-center gap-1.5 rounded-full border border-line bg-page/70 px-3 py-1 text-xs font-medium text-ink-2 transition-colors hover:border-accent hover:text-accent"><DiscordIcon />Discord</a>
+            </div>
             <p className="text-sm font-medium tracking-wide text-accent uppercase">
               {SITE_TAGLINE}
             </p>
@@ -114,9 +99,9 @@ export default function Home() {
               Every reference you need, on one board.
             </h1>
             <p className="mt-6 max-w-xl text-lg text-ink-2">
-              Collect, arrange and annotate reference images on a canvas
-              that does not get in the way. Free, open source, and yours
-              to keep — no account, no cloud, no subscription.
+              Collect, arrange and annotate reference images. Keep several
+              projects open in tabs and your board over the app you draw in.
+              Free, open source, and yours to keep.
             </p>
 
             <div className="mt-9 flex flex-wrap items-center gap-4">
@@ -130,16 +115,41 @@ export default function Home() {
                 href={REPO_URL}
                 className="rounded-lg border border-line px-5 py-3 font-medium text-ink transition-colors hover:border-brand-soft hover:bg-surface"
               >
-                View the source
+                Explore the source
               </a>
+              <Link href="/docs/#tutorial" className="font-medium text-accent underline-offset-4 hover:underline">
+                Watch the tutorial ↗
+              </Link>
             </div>
 
-            <p className="mt-5 text-sm text-ink-3">
-              Linux · Windows · macOS (Apple Silicon) · GPL-3.0
-            </p>
+            <ul aria-label="Platforms" className="mt-5 space-y-1 text-sm text-ink-3">
+              <li>Linux</li>
+              <li>Windows</li>
+              <li>macOS (Apple Silicon) — coming soon</li>
+            </ul>
           </div>
 
-          <BoardComposition />
+          <AppPreview />
+        </div>
+      </section>
+
+      <section className="border-y border-line bg-surface/60">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+          <div className="max-w-2xl">
+            <p className="text-sm font-medium tracking-wider text-accent uppercase">The toolkit</p>
+            <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">From first image to finished board</h2>
+            <p className="mt-4 text-ink-2">familiar covers the whole reference workflow. These are the main tools available in the application today.</p>
+          </div>
+          <div className="mt-10 grid gap-8 md:grid-cols-3">
+            {CAPABILITIES.map((category) => (
+              <div key={category.title}>
+                <h3 className="text-lg font-semibold">{category.title}</h3>
+                <ul className="mt-4 space-y-3 text-sm leading-relaxed text-ink-2">
+                  {category.items.map((item) => <li key={item} className="flex gap-3"><span aria-hidden className="text-accent">✓</span>{item}</li>)}
+                </ul>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -155,6 +165,7 @@ export default function Home() {
             </div>
           ))}
         </div>
+        <Link href="/docs/" className="mt-10 inline-block text-sm font-medium text-accent hover:text-accent-2">Explore the full handbook →</Link>
       </section>
 
       <section className="mx-auto max-w-6xl px-4 pb-8 sm:px-6">
@@ -188,17 +199,6 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-16 text-center sm:px-6">
-        <h2 className="text-3xl font-semibold tracking-tight text-balance">
-          Put your references where you can see them.
-        </h2>
-        <Link
-          href="/download/"
-          className="mt-8 inline-block rounded-lg bg-accent px-6 py-3 font-medium text-on-accent transition-colors hover:bg-accent-2"
-        >
-          Download familiar
-        </Link>
-      </section>
     </>
   );
 }
