@@ -5,7 +5,7 @@
 // so that the day the real domain exists, it is one variable in CI
 // rather than a search across the tree.
 
-export const SITE_NAME = "familiar";
+export const SITE_NAME = "Familiar";
 
 // Taken from the application's own desktop entry, not invented here.
 export const SITE_TAGLINE = "Reference board for 2D/3D artists";

@@ -10,7 +10,7 @@ export function SiteFooter() {
         <div className="flex flex-col gap-6 rounded-2xl border border-line bg-surface p-6 sm:p-8 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <p className="text-xs font-semibold tracking-wider text-accent uppercase">Community</p>
-            <h2 id="community-title" className="mt-2 text-xl font-semibold">Follow familiar</h2>
+            <h2 id="community-title" className="mt-2 text-xl font-semibold">Follow Familiar</h2>
             <p className="mt-2 text-sm text-ink-2">Release updates on X, feedback and discussion on Discord.</p>
           </div>
           <div className="flex flex-wrap gap-3">

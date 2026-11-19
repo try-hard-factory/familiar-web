@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Roadmap",
-  description: "The familiar roadmap is coming soon.",
+  description: "The Familiar roadmap is coming soon.",
 };
 
 export default function RoadmapPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
-      <p className="text-sm font-semibold tracking-[0.16em] text-accent uppercase">Plans for familiar</p>
+      <p className="text-sm font-semibold tracking-[0.16em] text-accent uppercase">Plans for Familiar</p>
       <h1 className="mt-4 text-4xl font-semibold tracking-tight sm:text-5xl">Roadmap</h1>
 
       <div className="mt-12 rounded-2xl border border-line bg-surface p-8 sm:p-12">

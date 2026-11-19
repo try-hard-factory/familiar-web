@@ -7,7 +7,7 @@ import { REPO_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Release notes",
-  description: "What changed in each release of familiar.",
+  description: "What changed in each release of Familiar.",
 };
 
 function changelog(notes: string): string {
@@ -30,7 +30,7 @@ export default async function ReleasesPage() {
     <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
       <p className="text-sm font-medium tracking-wider text-accent uppercase">Project history</p>
       <h1 className="mt-3 text-4xl font-semibold tracking-tight">Releases</h1>
-      <p className="mt-5 max-w-2xl text-lg text-ink-2">What changed in each published version of familiar. Download files are on GitHub.</p>
+      <p className="mt-5 max-w-2xl text-lg text-ink-2">What changed in each published version of Familiar. Download files are on GitHub.</p>
       <div className="mt-10 space-y-3">
         {releases.map((release) => {
           const notes = changelog(release.notes);

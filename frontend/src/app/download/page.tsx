@@ -14,7 +14,7 @@ import { REPO_URL } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Download",
   description:
-    "Download familiar for Linux and Windows. macOS (Apple Silicon) is coming soon. Free and open source, GPL-3.0.",
+    "Download Familiar for Linux and Windows. macOS (Apple Silicon) is coming soon. Free and open source, GPL-3.0.",
 };
 
 const PLATFORMS: {
@@ -172,7 +172,7 @@ export default async function DownloadPage() {
           <h2 className="font-medium">Unsigned beta builds</h2>
           <p className="mt-2 text-sm text-ink-2">
             These builds are not code signed. Windows SmartScreen may warn
-            when opening the portable app. You can also build familiar
+            when opening the portable app. You can also build Familiar
             from source.
           </p>
         </div>

@@ -5,7 +5,7 @@ import { StatsDashboard } from "@/components/stats-dashboard";
 export const metadata: Metadata = {
   title: "Install counter",
   description:
-    "How many installs of familiar there are and how many report in each day, published as a lower bound.",
+    "How many installs of Familiar there are and how many report in each day, published as a lower bound.",
 };
 
 export default function StatsPage() {

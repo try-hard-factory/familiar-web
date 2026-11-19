@@ -7,27 +7,27 @@ import { ISSUES_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Handbook",
-  description: "Learn familiar: the canvas, images, notes, groups, project files, settings, and keyboard shortcuts.",
+  description: "Learn Familiar: the canvas, images, notes, groups, project files, settings, and keyboard shortcuts.",
 };
 
 export default function DocsPage() {
   return (
     <DocsShell>
       <div className="max-w-4xl">
-        <p className="text-sm font-semibold tracking-[0.16em] text-accent uppercase">familiar handbook</p>
+        <p className="text-sm font-semibold tracking-[0.16em] text-accent uppercase">Familiar handbook</p>
         <h1 className="mt-4 text-4xl font-semibold tracking-tight sm:text-5xl">Make room for every reference.</h1>
-        <p className="mt-5 max-w-2xl text-lg leading-relaxed text-ink-2">Start with a board, then learn the tools that keep your images, notes, and ideas together. The handbook describes features available in familiar today.</p>
+        <p className="mt-5 max-w-2xl text-lg leading-relaxed text-ink-2">Start with a board, then learn the tools that keep your images, notes, and ideas together. The handbook describes features available in Familiar today.</p>
 
         <section id="tutorial" aria-labelledby="tutorial-title" className="mt-12">
           <div className="mb-5 flex flex-wrap items-end justify-between gap-2">
             <div>
               <p className="text-sm font-medium text-accent">WATCH FIRST</p>
-              <h2 id="tutorial-title" className="mt-1 text-2xl font-semibold">A tour of familiar</h2>
+              <h2 id="tutorial-title" className="mt-1 text-2xl font-semibold">A tour of Familiar</h2>
             </div>
             <span className="text-sm text-ink-3">7 min · application walkthrough</span>
           </div>
           <div className="overflow-hidden rounded-2xl border border-line bg-black shadow-[0_24px_80px_rgba(0,0,0,.22)]">
-            <video className="aspect-video w-full" controls preload="none" poster="/tutorial-poster.jpg" aria-label="Video tutorial showing familiar's canvas, images, and settings">
+            <video className="aspect-video w-full" controls preload="none" poster="/tutorial-poster.jpg" aria-label="Video tutorial showing Familiar's canvas, images, and settings">
               <source src="/tutorial.mp4" type="video/mp4" />
               <p>Your browser cannot play this video. <a href="/tutorial.mp4">Download the tutorial</a> instead.</p>
             </video>

@@ -55,7 +55,7 @@ function AppPreview() {
       <div className="relative aspect-[1.43] overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_24px_80px_rgba(0,0,0,.18)]">
         <Image
           src="/familiar-app.jpg"
-          alt="The familiar desktop app with two project tabs and three cat reference images on its canvas"
+          alt="The Familiar desktop app with two project tabs and three cat reference images on its canvas"
           width={1920}
           height={1080}
           priority
@@ -63,7 +63,7 @@ function AppPreview() {
           style={{ width: "218%", height: "auto", left: "-36.4%", top: "-19.5%" }}
         />
       </div>
-      <figcaption className="mt-3 text-sm text-ink-3">The familiar desktop app, shown in the <Link href="/docs/#tutorial" className="text-accent hover:text-accent-2">video tutorial</Link>.</figcaption>
+      <figcaption className="mt-3 text-sm text-ink-3">The Familiar desktop app, shown in the <Link href="/docs/#tutorial" className="text-accent hover:text-accent-2">video tutorial</Link>.</figcaption>
     </figure>
   );
 }
@@ -89,8 +89,8 @@ export default function Home() {
               <span className="inline-flex rounded-full border border-accent/50 bg-accent-deep px-3 py-1 text-xs font-semibold tracking-wide text-accent uppercase">
                 Open source · GPL-3.0
               </span>
-              <a href="https://x.com/familiar_app" target="_blank" rel="noopener noreferrer" aria-label="familiar on X" className="inline-flex items-center gap-1.5 rounded-full border border-line bg-page/70 px-3 py-1 text-xs font-medium text-ink-2 transition-colors hover:border-accent hover:text-accent"><XIcon />X</a>
-              <a href="https://discord.gg/3672sNT5qA" target="_blank" rel="noopener noreferrer" aria-label="familiar on Discord" className="inline-flex items-center gap-1.5 rounded-full border border-line bg-page/70 px-3 py-1 text-xs font-medium text-ink-2 transition-colors hover:border-accent hover:text-accent"><DiscordIcon />Discord</a>
+              <a href="https://x.com/familiar_app" target="_blank" rel="noopener noreferrer" aria-label="Familiar on X" className="inline-flex items-center gap-1.5 rounded-full border border-line bg-page/70 px-3 py-1 text-xs font-medium text-ink-2 transition-colors hover:border-accent hover:text-accent"><XIcon />X</a>
+              <a href="https://discord.gg/3672sNT5qA" target="_blank" rel="noopener noreferrer" aria-label="Familiar on Discord" className="inline-flex items-center gap-1.5 rounded-full border border-line bg-page/70 px-3 py-1 text-xs font-medium text-ink-2 transition-colors hover:border-accent hover:text-accent"><DiscordIcon />Discord</a>
             </div>
             <p className="text-sm font-medium tracking-wide text-accent uppercase">
               {SITE_TAGLINE}
@@ -138,7 +138,7 @@ export default function Home() {
           <div className="max-w-2xl">
             <p className="text-sm font-medium tracking-wider text-accent uppercase">The toolkit</p>
             <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">From first image to finished board</h2>
-            <p className="mt-4 text-ink-2">familiar covers the whole reference workflow. These are the main tools available in the application today.</p>
+            <p className="mt-4 text-ink-2">Familiar covers the whole reference workflow. These are the main tools available in the application today.</p>
           </div>
           <div className="mt-10 grid gap-8 md:grid-cols-3">
             {CAPABILITIES.map((category) => (

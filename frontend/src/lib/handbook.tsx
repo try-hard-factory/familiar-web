@@ -24,13 +24,13 @@ export const handbook: HandbookChapter[] = [
         id: "first-board",
         title: "Your first board",
         content: <>
-          <p>familiar is a canvas for the images you keep beside your work. Drop image files onto the window, paste an image from your clipboard, or use <strong>Insert → Images</strong>. Drag pictures to arrange them, and use the mouse wheel to zoom around the pointer.</p>
+          <p>Familiar is a canvas for the images you keep beside your work. Drop image files onto the window, paste an image from your clipboard, or use <strong>Insert → Images</strong>. Drag pictures to arrange them, and use the mouse wheel to zoom around the pointer.</p>
           <ol>
             <li>Drop a few images onto the empty canvas.</li>
             <li>Move and resize them with the selection handles.</li>
             <li>Press <kbd>Ctrl</kbd> + <kbd>S</kbd> to save the board as an <code>.fml</code> file.</li>
           </ol>
-          <p>The board stays on your computer. familiar has no account and does not upload your images.</p>
+          <p>The board stays on your computer. Familiar has no account and does not upload your images.</p>
         </>,
       },
       {
@@ -75,8 +75,8 @@ export const handbook: HandbookChapter[] = [
         id: "overlay",
         title: "Keep a reference over your drawing app",
         content: <>
-          <p><strong>Always On Top</strong> keeps familiar above other windows. <strong>Transparent To Mouse</strong> lets clicks and scrolling pass through to the app underneath; familiar turns Always On Top on with it. You can also adjust the window&apos;s opacity.</p>
-          <p>To leave mouse transparency, focus familiar from the taskbar or dock, or use its shortcut. The menu and tab bar can auto-hide when you want more room for the board.</p>
+          <p><strong>Always On Top</strong> keeps Familiar above other windows. <strong>Transparent To Mouse</strong> lets clicks and scrolling pass through to the app underneath; Familiar turns Always On Top on with it. You can also adjust the window&apos;s opacity.</p>
+          <p>To leave mouse transparency, focus Familiar from the taskbar or dock, or use its shortcut. The menu and tab bar can auto-hide when you want more room for the board.</p>
         </>,
       },
     ],
@@ -90,7 +90,7 @@ export const handbook: HandbookChapter[] = [
         id: "import",
         title: "Bring images in",
         content: <>
-          <p>Drop files onto the canvas, paste images or files copied elsewhere, or use <strong>Insert Images</strong> for a batch. Pasting plain text creates a note. You can also drop an image from a browser; familiar can download a direct image URL.</p>
+          <p>Drop files onto the canvas, paste images or files copied elsewhere, or use <strong>Insert Images</strong> for a batch. Pasting plain text creates a note. You can also drop an image from a browser; Familiar can download a direct image URL.</p>
           <p>Camera RAW files open through a dedicated import dialog. The <strong>RAW Import</strong> setting can remember your choice. For images larger than 4096 pixels on the long side, <strong>Auto Optimize Imported Images</strong> can downscale on import. The original file on disk is never modified.</p>
         </>,
       },
@@ -106,7 +106,7 @@ export const handbook: HandbookChapter[] = [
         id: "gif",
         title: "Animated GIFs",
         content: <>
-          <p>An animated GIF stays animated on the canvas. Select it to use the playback toolbar for play, pause, frame navigation, and speed. familiar keeps the original GIF bytes in the <code>.fml</code> project rather than saving only one still frame.</p>
+          <p>An animated GIF stays animated on the canvas. Select it to use the playback toolbar for play, pause, frame navigation, and speed. Familiar keeps the original GIF bytes in the <code>.fml</code> project rather than saving only one still frame.</p>
         </>,
       },
       {
@@ -204,7 +204,7 @@ export const handbook: HandbookChapter[] = [
         title: "Autosave and crash recovery",
         content: <>
           <p><strong>Autosave</strong> is optional and off by default. When enabled, it writes changed tabs back to their own files on a timer. New tabs that have never been saved have no file to write to, so Autosave skips them.</p>
-          <p><strong>Crash recovery</strong> is separate and always on. It saves modified tabs to a recovery folder every 30 seconds. After an unclean exit, familiar offers a checklist of scenes to restore. Closing the dialog makes no decision; you can answer later.</p>
+          <p><strong>Crash recovery</strong> is separate and always on. It saves modified tabs to a recovery folder every 30 seconds. After an unclean exit, Familiar offers a checklist of scenes to restore. Closing the dialog makes no decision; you can answer later.</p>
         </>,
       },
     ],
@@ -234,7 +234,7 @@ export const handbook: HandbookChapter[] = [
         id: "privacy",
         title: "Usage counter",
         content: <>
-          <p>On first run familiar asks whether to send an anonymous usage count. The dialog&apos;s checkbox starts checked; untick it to decline. You can change the choice later under Performance. The app sends at most one report per day, containing a random installation ID and its version, with no image or board contents.</p>
+          <p>On first run Familiar asks whether to send an anonymous usage count. The dialog&apos;s checkbox starts checked; untick it to decline. You can change the choice later under Performance. The app sends at most one report per day, containing a random installation ID and its version, with no image or board contents.</p>
           <p>Read the complete <Link href="/privacy/">privacy description</Link> for the exact payload and what the server stores.</p>
         </>,
       },
@@ -264,7 +264,7 @@ export const handbook: HandbookChapter[] = [
         title: "Window and settings",
         content: <>
           <dl className="shortcut-list"><div><dt>Always On Top</dt><dd>Ctrl + Shift + A</dd></div><div><dt>Transparent To Mouse</dt><dd>Ctrl + T</dd></div><div><dt>Settings</dt><dd>Ctrl + U</dd></div></dl>
-          <p className="mt-6">This page shows useful defaults. For the complete list of shortcuts and mouse gestures, open <strong>Settings → Keyboard Shortcuts</strong> in familiar. There you can see and change the bindings active on your computer.</p>
+          <p className="mt-6">This page shows useful defaults. For the complete list of shortcuts and mouse gestures, open <strong>Settings → Keyboard Shortcuts</strong> in Familiar. There you can see and change the bindings active on your computer.</p>
         </>,
       },
     ],
