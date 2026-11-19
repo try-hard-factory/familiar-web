@@ -8,8 +8,10 @@
 // for anyone with JavaScript off.
 //
 // The cost of baking it in is that a new release does not appear until
-// the site is rebuilt and deployed. Wire a release-published trigger to
-// that deployment once hosting is chosen.
+// the site is rebuilt and deployed. That rebuild is triggered by the
+// client repository: notify-site.yml there waits for a published
+// release's packaging to finish, then sends a `familiar-release`
+// repository dispatch to publish-images.yml here.
 
 export const REPO_OWNER = "try-hard-factory";
 export const REPO_NAME = "familiar";

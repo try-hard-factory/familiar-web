@@ -1,9 +1,23 @@
 name: Publish site and telemetry images
 
+# Names the run after the client release that asked for it, so a rebuild
+# triggered by a release is distinguishable at a glance from one
+# triggered by a commit here. The client's notify-site.yml sends the tag
+# in the dispatch payload for exactly this.
+run-name: >-
+  ${{ github.event_name == 'repository_dispatch'
+      && format('Publish for client release {0}', github.event.client_payload.tag)
+      || 'Publish site and telemetry images' }}
+
 on:
   push:
     branches: [master]
   workflow_dispatch:
+  # Sent by try-hard-factory/familiar: .github/workflows/notify-site.yml,
+  # once a release is published AND its packaging has uploaded the
+  # assets. The site reads releases at build time, so a client release
+  # needs a new image - this is what keeps that from being a manual
+  # step.
   repository_dispatch:
     types: [familiar-release]
 

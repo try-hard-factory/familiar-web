@@ -66,9 +66,19 @@ The site image is built with `NEXT_PUBLIC_SITE_URL` set to the live domain
 and `NEXT_PUBLIC_TELEMETRY_URL` set to `/v1/public`. Release links and
 changelogs are fetched from GitHub during this build, using the workflow's
 token as a BuildKit secret. A client release therefore needs a new site
-image. The workflow accepts a `familiar-release` repository dispatch event;
-until the client repository sends it, run the workflow manually after a
-release is published.
+image, and that is automatic: `notify-site.yml` in the client repository
+waits for a published release's packaging to upload its assets, then sends
+a `familiar-release` repository dispatch here, which rebuilds and pushes
+both images. The VPS timer deploys them within 15 minutes, so a release
+reaches the site in roughly one tick without anyone starting a workflow.
+
+That dispatch needs a token the client repository can use on this one:
+`GITHUB_TOKEN` cannot cross repositories. Create a fine-grained personal
+access token scoped to `try-hard-factory/familiar-web` alone with
+**Contents: write**, and add it to the client repository's secrets as
+`SITE_DISPATCH_TOKEN`. Without it the release workflow fails with a
+message saying so, and the site can still be rebuilt by running this
+workflow manually.
 
 ## Updates and data
 
