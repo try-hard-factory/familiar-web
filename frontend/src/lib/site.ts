@@ -28,3 +28,5 @@ export const TELEMETRY_URL =
 export const REPO_URL = "https://github.com/try-hard-factory/familiar";
 export const ISSUES_URL = `${REPO_URL}/issues`;
 export const LICENSE = "GPL-3.0-or-later";
+export const LAVA_URL = "https://app.lava.top/familiar-app";
+export const BOOSTY_URL = "https://boosty.to/familiarapp/donate";

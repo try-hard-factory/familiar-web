@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { DiscordIcon, XIcon } from "@/components/social-icons";
-import { ISSUES_URL, LICENSE, REPO_URL, SITE_NAME } from "@/lib/site";
+import { BOOSTY_URL, ISSUES_URL, LAVA_URL, LICENSE, REPO_URL, SITE_NAME } from "@/lib/site";
 
 export function SiteFooter() {
   return (
@@ -82,6 +82,16 @@ export function SiteFooter() {
               <Link className="hover:text-ink" href="/privacy/">
                 Privacy
               </Link>
+            </li>
+            <li>
+              <a className="hover:text-ink" href={LAVA_URL} target="_blank" rel="noopener noreferrer">
+                Support on Lava.top
+              </a>
+            </li>
+            <li>
+              <a className="hover:text-ink" href={BOOSTY_URL} target="_blank" rel="noopener noreferrer">
+                Support on Boosty
+              </a>
             </li>
           </ul>
         </nav>
