@@ -7,5 +7,6 @@ Requires=docker.service
 [Service]
 Type=oneshot
 WorkingDirectory=/opt/familiar
+Environment=DOCKER_CONFIG=/opt/familiar/docker-auth
 ExecStart=/usr/bin/docker compose -f /opt/familiar/compose.yaml pull
 ExecStart=/usr/bin/docker compose -f /opt/familiar/compose.yaml up -d

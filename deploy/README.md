@@ -16,15 +16,27 @@ does not enable it unless a token is configured.
    Allow inbound TCP 80 and 443 (and UDP 443 if using HTTP/3). Keep SSH open.
 3. Publish both images with the `Publish site and telemetry images` GitHub
    Actions workflow. It runs on pushes to `master` and can also be started
-   manually. Before an anonymous `docker compose pull`, make the two GHCR
-   packages public in GitHub's package settings. They are private when
-   first published. Alternatively, authenticate Docker to GHCR on the VPS
-   with a read-only package token.
+   manually. The GHCR packages remain private. Create a GitHub personal
+   access token (classic) with only `read:packages`; the account that owns
+   it must have read access to both packages. Authenticate on the VPS
+   interactively, using a root-only config directory:
+
+   ```sh
+   install -d -m 0700 /opt/familiar/docker-auth
+   docker --config /opt/familiar/docker-auth login ghcr.io -u YOUR_GITHUB_USERNAME
+   chmod 600 /opt/familiar/docker-auth/config.json
+   ```
+
+   Paste the token when Docker prompts for `Password`; the input is hidden.
+   Never put the token directly in a command or send it in a message.
+   Docker stores it in `config.json` as base64 unless a credential helper
+   is configured, so keep this directory restricted to root. The systemd
+   service sets `DOCKER_CONFIG` to the same directory when it pulls.
 4. Copy `compose.yaml` to `/opt/familiar/compose.yaml` on the VPS, then run:
 
    ```sh
-   docker compose -f /opt/familiar/compose.yaml pull
-   docker compose -f /opt/familiar/compose.yaml up -d
+   docker --config /opt/familiar/docker-auth compose -f /opt/familiar/compose.yaml pull
+   docker --config /opt/familiar/docker-auth compose -f /opt/familiar/compose.yaml up -d
    docker compose -f /opt/familiar/compose.yaml ps
    ```
 
@@ -46,8 +58,9 @@ systemctl list-timers familiar-update.timer
 The timer checks GHCR every 15 minutes. `docker compose pull` downloads
 new image versions, and `docker compose up -d` recreates only containers
 whose images changed, keeping all three named volumes. View a run with
-`journalctl -u familiar-update.service -n 50 --no-pager`. The GHCR images
-must be public or Docker must already be authenticated on the VPS.
+`journalctl -u familiar-update.service -n 50 --no-pager`. Renew the
+read-only token before it expires, then repeat `docker login` with the new
+token in the same config directory.
 
 The site image is built with `NEXT_PUBLIC_SITE_URL` set to the live domain
 and `NEXT_PUBLIC_TELEMETRY_URL` set to `/v1/public`. Release links and
