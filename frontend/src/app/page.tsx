@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { DiscordIcon, XIcon } from "@/components/social-icons";
-import { BOOSTY_URL, LAVA_URL, REPO_URL, SITE_TAGLINE } from "@/lib/site";
+import { REPO_URL, SITE_TAGLINE } from "@/lib/site";
 
 // What the application actually does, taken from the features that are
 // in the code - not a wish list. Anything not shipped does not belong
@@ -195,20 +195,6 @@ export default function Home() {
               — the same numbers we see, as a lower bound, with nothing
               finer than a calendar day behind them.
             </p>
-          </div>
-        </div>
-      </section>
-
-      <section aria-labelledby="support-title" className="mx-auto max-w-6xl px-4 pb-8 sm:px-6">
-        <div className="flex flex-col gap-6 rounded-2xl border border-line bg-surface p-8 sm:p-10 md:flex-row md:items-center md:justify-between">
-          <div>
-            <p className="text-sm font-medium tracking-wider text-accent uppercase">Open source</p>
-            <h2 id="support-title" className="mt-2 text-2xl font-semibold tracking-tight">Support Familiar</h2>
-            <p className="mt-3 max-w-xl text-ink-2">If Familiar helps your work, you can support its development.</p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            <a href={LAVA_URL} target="_blank" rel="noopener noreferrer" className="rounded-lg bg-accent px-5 py-3 font-medium text-on-accent transition-colors hover:bg-accent-2">Support on Lava.top</a>
-            <a href={BOOSTY_URL} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-line px-5 py-3 font-medium text-ink transition-colors hover:border-brand-soft hover:bg-surface-2">Support on Boosty</a>
           </div>
         </div>
       </section>
