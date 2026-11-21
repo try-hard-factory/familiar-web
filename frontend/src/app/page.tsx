@@ -54,13 +54,12 @@ function AppPreview() {
     <figure>
       <div className="relative aspect-[1.43] overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_24px_80px_rgba(0,0,0,.18)]">
         <Image
-          src="/familiar-app.jpg"
-          alt="The Familiar desktop app with two project tabs and three cat reference images on its canvas"
-          width={1920}
-          height={1080}
+          src="/familiar-app.jpg?v=20261121"
+          alt="Familiar with two project tabs and three cat reference images selected on the canvas"
+          width={850}
+          height={570}
           priority
-          className="absolute max-w-none"
-          style={{ width: "218%", height: "auto", left: "-36.4%", top: "-19.5%" }}
+          className="absolute inset-0 h-full w-full object-cover"
         />
       </div>
       <figcaption className="mt-3 text-sm text-ink-3">The Familiar desktop app, shown in the <Link href="/docs/#tutorial" className="text-accent hover:text-accent-2">video tutorial</Link>.</figcaption>

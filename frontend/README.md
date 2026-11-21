@@ -9,7 +9,7 @@ Built: the landing page, `/download`, `/stats`, the `/docs` handbook,
 video tutorial, a chapter sidebar, page contents, and previous/next
 navigation. Its source is `src/lib/handbook.tsx`, written from
 `familiar/docs/features.md` and the current action registry. The
-optimized video and poster are in `public/`; the original is not kept
+browser-ready video and poster are in `public/`; the original is not kept
 in this repository.
 
 The homepage uses a frame from the supplied tutorial to show the real

@@ -27,9 +27,9 @@ export default function DocsPage() {
             <span className="text-sm text-ink-3">7 min · application walkthrough</span>
           </div>
           <div className="overflow-hidden rounded-2xl border border-line bg-black shadow-[0_24px_80px_rgba(0,0,0,.22)]">
-            <video className="aspect-video w-full" controls preload="none" poster="/tutorial-poster.jpg" aria-label="Video tutorial showing Familiar's canvas, images, and settings">
-              <source src="/tutorial.mp4" type="video/mp4" />
-              <p>Your browser cannot play this video. <a href="/tutorial.mp4">Download the tutorial</a> instead.</p>
+            <video className="aspect-video w-full" controls preload="none" poster="/tutorial-poster.jpg?v=20261121" aria-label="Video tutorial showing Familiar's canvas, images, and settings">
+              <source src="/tutorial.mp4?v=20261121" type="video/mp4" />
+              <p>Your browser cannot play this video. <a href="/tutorial.mp4?v=20261121">Download the tutorial</a> instead.</p>
             </video>
           </div>
           <p className="mt-3 text-sm text-ink-3">The video shows the desktop application in use. The written chapters below cover the same tools in detail.</p>
