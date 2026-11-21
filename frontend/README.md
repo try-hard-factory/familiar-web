@@ -53,7 +53,7 @@ Whether Next 16's own types build cleanly under it is [Непроверено];
 | `/` | what the app is, screenshots, one download button for the visitor's OS |
 | `/download` | every platform and format, requirements, checksums |
 | `/docs`, `/docs/[slug]` | handbook chapters and tutorial |
-| `/roadmap` | coming soon, while project tasks are organized on GitHub |
+| `/roadmap` | public product roadmap, rendered from `familiar/ROADMAP.md` at build time |
 | `/releases` | index of published GitHub releases |
 | `/stats` | the install counter |
 | `/privacy` | plain-language privacy description based on `familiar/PRIVACY.md` |
@@ -82,6 +82,11 @@ description as Markdown. The client release workflow fills a new
 description from `familiar/misc/LATEST_RELEASE_BODY`, so update that file
 before tagging a version. Older descriptions can be edited on GitHub.
 Like download links, changelogs change on the site after a rebuild and deploy.
+
+**Roadmap — build time.** `/roadmap` reads `familiar/ROADMAP.md` from the
+client repository's `main` branch and renders it as Markdown. Push changes
+to that file before rebuilding the website. For a local preview of unpushed
+edits, set `FAMILIAR_ROADMAP_FILE` to the absolute path of the local file.
 
 **The counter — in the browser, at view time.** `/stats` fetches
 `/v1/public` from the same origin in production: public JSON, cached
